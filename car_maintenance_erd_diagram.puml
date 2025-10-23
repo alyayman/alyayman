@@ -1,0 +1,331 @@
+@startuml Car Maintenance Center ERD
+
+' Car Maintenance Center - Entity Relationship Diagram
+' This can be rendered at http://www.plantuml.com/plantuml/
+
+!define Table(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define Primary_Key(x) <b>PK: x</b>
+!define Foreign_Key(x) <i>FK: x</i>
+
+skinparam linetype ortho
+skinparam class {
+    BackgroundColor<<Table>> LightYellow
+    BorderColor Black
+    ArrowColor Black
+}
+
+entity CUSTOMER {
+    * customer_id : INT <<PK>>
+    --
+    * first_name : VARCHAR(50)
+    * last_name : VARCHAR(50)
+    * email : VARCHAR(100) <<unique>>
+    * phone_primary : VARCHAR(20)
+    phone_secondary : VARCHAR(20)
+    address_street : VARCHAR(200)
+    address_city : VARCHAR(100)
+    address_state : VARCHAR(50)
+    address_zip : VARCHAR(10)
+    date_registered : DATETIME
+    customer_type : ENUM
+    notes : TEXT
+    is_active : BOOLEAN
+}
+
+entity VEHICLE {
+    * vehicle_id : INT <<PK>>
+    --
+    * customer_id : INT <<FK>>
+    * vin : VARCHAR(17) <<unique>>
+    * license_plate : VARCHAR(20) <<unique>>
+    * make : VARCHAR(50)
+    * model : VARCHAR(50)
+    * year : INT
+    color : VARCHAR(30)
+    engine_type : VARCHAR(50)
+    transmission_type : ENUM
+    mileage_at_registration : INT
+    current_mileage : INT
+    date_registered : DATETIME
+    notes : TEXT
+    is_active : BOOLEAN
+}
+
+entity EMPLOYEE {
+    * employee_id : INT <<PK>>
+    --
+    * first_name : VARCHAR(50)
+    * last_name : VARCHAR(50)
+    email : VARCHAR(100) <<unique>>
+    * phone : VARCHAR(20)
+    * role : ENUM
+    specialty : VARCHAR(100)
+    * hire_date : DATE
+    hourly_rate : DECIMAL(10,2)
+    is_active : BOOLEAN
+    certifications : TEXT
+}
+
+entity SERVICE_CATEGORY {
+    * category_id : INT <<PK>>
+    --
+    * category_name : VARCHAR(100) <<unique>>
+    description : TEXT
+    is_active : BOOLEAN
+}
+
+entity SERVICE {
+    * service_id : INT <<PK>>
+    --
+    * category_id : INT <<FK>>
+    * service_name : VARCHAR(100)
+    description : TEXT
+    estimated_duration_minutes : INT
+    * base_price : DECIMAL(10,2)
+    requires_parts : BOOLEAN
+    is_active : BOOLEAN
+}
+
+entity APPOINTMENT {
+    * appointment_id : INT <<PK>>
+    --
+    * vehicle_id : INT <<FK>>
+    * customer_id : INT <<FK>>
+    service_advisor_id : INT <<FK>>
+    * appointment_date : DATE
+    * appointment_time : TIME
+    status : ENUM
+    estimated_duration_minutes : INT
+    notes : TEXT
+    created_at : DATETIME
+    updated_at : DATETIME
+}
+
+entity SERVICE_ORDER {
+    * order_id : INT <<PK>>
+    --
+    appointment_id : INT <<FK>>
+    * vehicle_id : INT <<FK>>
+    * customer_id : INT <<FK>>
+    service_advisor_id : INT <<FK>>
+    order_date : DATETIME
+    start_time : DATETIME
+    completion_time : DATETIME
+    vehicle_mileage : INT
+    status : ENUM
+    priority : ENUM
+    total_amount : DECIMAL(10,2)
+    discount_amount : DECIMAL(10,2)
+    tax_amount : DECIMAL(10,2)
+    final_amount : DECIMAL(10,2)
+    notes : TEXT
+    warranty_expiry_date : DATE
+}
+
+entity SERVICE_ORDER_DETAIL {
+    * order_detail_id : INT <<PK>>
+    --
+    * order_id : INT <<FK>>
+    * service_id : INT <<FK>>
+    assigned_mechanic_id : INT <<FK>>
+    quantity : INT
+    * service_price : DECIMAL(10,2)
+    discount_amount : DECIMAL(10,2)
+    start_time : DATETIME
+    completion_time : DATETIME
+    status : ENUM
+    notes : TEXT
+    labor_hours : DECIMAL(5,2)
+}
+
+entity PART {
+    * part_id : INT <<PK>>
+    --
+    * part_number : VARCHAR(50) <<unique>>
+    * part_name : VARCHAR(100)
+    description : TEXT
+    category : VARCHAR(50)
+    manufacturer : VARCHAR(100)
+    * unit_cost : DECIMAL(10,2)
+    * unit_price : DECIMAL(10,2)
+    quantity_in_stock : INT
+    minimum_stock_level : INT
+    location_shelf : VARCHAR(50)
+    supplier_id : INT <<FK>>
+    is_active : BOOLEAN
+}
+
+entity SERVICE_ORDER_PART {
+    * order_part_id : INT <<PK>>
+    --
+    * order_id : INT <<FK>>
+    order_detail_id : INT <<FK>>
+    * part_id : INT <<FK>>
+    * quantity_used : INT
+    * unit_price : DECIMAL(10,2)
+    * total_price : DECIMAL(10,2)
+    notes : TEXT
+}
+
+entity SUPPLIER {
+    * supplier_id : INT <<PK>>
+    --
+    * supplier_name : VARCHAR(100)
+    contact_person : VARCHAR(100)
+    email : VARCHAR(100)
+    phone : VARCHAR(20)
+    address_street : VARCHAR(200)
+    address_city : VARCHAR(100)
+    address_state : VARCHAR(50)
+    address_zip : VARCHAR(10)
+    payment_terms : VARCHAR(100)
+    is_active : BOOLEAN
+}
+
+entity PURCHASE_ORDER {
+    * purchase_order_id : INT <<PK>>
+    --
+    * supplier_id : INT <<FK>>
+    order_date : DATETIME
+    expected_delivery_date : DATE
+    actual_delivery_date : DATE
+    status : ENUM
+    total_amount : DECIMAL(10,2)
+    notes : TEXT
+    created_by : INT <<FK>>
+}
+
+entity PURCHASE_ORDER_DETAIL {
+    * po_detail_id : INT <<PK>>
+    --
+    * purchase_order_id : INT <<FK>>
+    * part_id : INT <<FK>>
+    * quantity_ordered : INT
+    quantity_received : INT
+    * unit_cost : DECIMAL(10,2)
+    * total_cost : DECIMAL(10,2)
+}
+
+entity INVOICE {
+    * invoice_id : INT <<PK>>
+    --
+    * order_id : INT <<FK>>
+    * invoice_number : VARCHAR(50) <<unique>>
+    invoice_date : DATETIME
+    due_date : DATE
+    * subtotal : DECIMAL(10,2)
+    discount_amount : DECIMAL(10,2)
+    tax_rate : DECIMAL(5,2)
+    tax_amount : DECIMAL(10,2)
+    * total_amount : DECIMAL(10,2)
+    amount_paid : DECIMAL(10,2)
+    balance_due : DECIMAL(10,2)
+    status : ENUM
+    notes : TEXT
+}
+
+entity PAYMENT {
+    * payment_id : INT <<PK>>
+    --
+    * invoice_id : INT <<FK>>
+    payment_date : DATETIME
+    * payment_method : ENUM
+    * amount : DECIMAL(10,2)
+    reference_number : VARCHAR(100)
+    processed_by : INT <<FK>>
+    notes : TEXT
+}
+
+entity VEHICLE_SERVICE_HISTORY {
+    * history_id : INT <<PK>>
+    --
+    * vehicle_id : INT <<FK>>
+    * order_id : INT <<FK>>
+    * service_date : DATE
+    service_description : TEXT
+    mileage : INT
+    next_service_due_date : DATE
+    next_service_due_mileage : INT
+}
+
+entity MAINTENANCE_REMINDER {
+    * reminder_id : INT <<PK>>
+    --
+    * vehicle_id : INT <<FK>>
+    service_id : INT <<FK>>
+    last_service_date : DATE
+    last_service_mileage : INT
+    next_due_date : DATE
+    next_due_mileage : INT
+    reminder_sent : BOOLEAN
+    reminder_sent_date : DATETIME
+    status : ENUM
+}
+
+' Relationships
+CUSTOMER ||--o{ VEHICLE : "owns"
+CUSTOMER ||--o{ APPOINTMENT : "schedules"
+CUSTOMER ||--o{ SERVICE_ORDER : "requests"
+
+VEHICLE ||--o{ APPOINTMENT : "has"
+VEHICLE ||--o{ SERVICE_ORDER : "receives"
+VEHICLE ||--o{ VEHICLE_SERVICE_HISTORY : "has history"
+VEHICLE ||--o{ MAINTENANCE_REMINDER : "has reminders"
+
+EMPLOYEE ||--o{ APPOINTMENT : "manages (advisor)"
+EMPLOYEE ||--o{ SERVICE_ORDER : "manages (advisor)"
+EMPLOYEE ||--o{ SERVICE_ORDER_DETAIL : "performs (mechanic)"
+EMPLOYEE ||--o{ PAYMENT : "processes"
+EMPLOYEE ||--o{ PURCHASE_ORDER : "creates"
+
+SERVICE_CATEGORY ||--o{ SERVICE : "contains"
+
+SERVICE ||--o{ SERVICE_ORDER_DETAIL : "included in"
+SERVICE ||--o{ MAINTENANCE_REMINDER : "scheduled for"
+
+APPOINTMENT ||--o| SERVICE_ORDER : "results in"
+
+SERVICE_ORDER ||--|{ SERVICE_ORDER_DETAIL : "contains"
+SERVICE_ORDER ||--o{ SERVICE_ORDER_PART : "uses"
+SERVICE_ORDER ||--|| INVOICE : "generates"
+SERVICE_ORDER ||--o{ VEHICLE_SERVICE_HISTORY : "recorded in"
+
+SERVICE_ORDER_DETAIL ||--o{ SERVICE_ORDER_PART : "requires"
+
+PART ||--o{ SERVICE_ORDER_PART : "used in"
+PART ||--o{ PURCHASE_ORDER_DETAIL : "ordered in"
+
+SUPPLIER ||--o{ PART : "supplies"
+SUPPLIER ||--o{ PURCHASE_ORDER : "receives"
+
+PURCHASE_ORDER ||--|{ PURCHASE_ORDER_DETAIL : "contains"
+
+INVOICE ||--o{ PAYMENT : "receives"
+
+note right of CUSTOMER
+  Stores customer information
+  Both individual and corporate
+  customers are supported
+end note
+
+note right of SERVICE_ORDER
+  Main entity for tracking
+  service work. Can be created
+  with or without appointment
+  (walk-ins supported)
+end note
+
+note right of PART
+  Inventory management with
+  automatic reorder triggers
+  when stock falls below
+  minimum level
+end note
+
+note bottom of INVOICE
+  Invoices track billing
+  and can receive multiple
+  partial payments
+end note
+
+@enduml
